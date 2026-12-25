@@ -474,6 +474,15 @@ config PINCTRL_OCELOT
 
 	  If conpiled as a module, the module name will be pinctrl-ocelot.
 
+config PINCTRL_OMEGA2
+	bool "Onion Omega2 expansion pin groups"
+	depends on SOC_MT7620 && OF && GPIOLIB && PINCTRL_SINGLE
+	help
+	  Allow switching the PWM0 and UART2 expansion groups between
+	  their board-defined pinctrl states. Pins in use as GPIOs must
+	  be released by their consumers before switching functions.
+	  Select this driver for the OmegaPI board profile.
+
 config PINCTRL_PALMAS
 	tristate "Pinctrl driver for the PALMAS Series MFD devices"
 	depends on OF && MFD_PALMAS

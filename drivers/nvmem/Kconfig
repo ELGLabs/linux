@@ -363,6 +363,15 @@ config NVMEM_NINTENDO_OTP
 	  This driver can also be built as a module. If so, the module
 	  will be called nvmem-nintendo-otp.
 
+config NVMEM_OMEGA2_FACTORY
+	bool "Onion Omega2 read-only SPI calibration"
+	depends on SOC_MT7620 && SPI_MASTER && OF
+	help
+	  Read the first KiB of the factory area from the on-board SPI
+	  flash to supply the MT7628 radio calibration and Ethernet MAC.
+	  This provider offers no write or erase operations and does not
+	  expose an MTD device. Select this for the OmegaPI board profile.
+
 config NVMEM_S32G_OCOTP
 	tristate "S32G SoC OCOTP support"
 	depends on ARCH_S32

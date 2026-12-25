@@ -424,6 +424,10 @@ mt7621_gpio_bank_probe(struct device *dev, int bank)
 		return -ENOMEM;
 
 	rg->chip.gc.offset = bank * MTK_BANK_WIDTH;
+
+	/* Preserve the legacy GPIO numbers used by the Arduino Dock ISP. */
+	if (of_machine_is_compatible("onion,omega2+"))
+		rg->chip.gc.base = bank * MTK_BANK_WIDTH;
 	if (mtk->gpio_irq > 0)
 		rg->chip.gc.to_irq = mt7621_gpio_to_irq;
 

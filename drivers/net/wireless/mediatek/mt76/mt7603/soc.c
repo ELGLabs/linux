@@ -2,6 +2,7 @@
 
 #include <linux/kernel.h>
 #include <linux/module.h>
+#include <linux/nvmem-consumer.h>
 #include <linux/platform_device.h>
 
 #include "mt7603.h"
@@ -14,6 +15,18 @@ mt76_wmac_probe(struct platform_device *pdev)
 	struct mt76_dev *mdev;
 	int irq;
 	int ret;
+
+	/* Let the SPI factory provider bind before mt76 falls back to OTP. */
+	if (device_property_match_string(&pdev->dev, "nvmem-cell-names", "eeprom") >= 0) {
+		struct nvmem_cell *cell;
+
+		cell = nvmem_cell_get(&pdev->dev, "eeprom");
+
+		if (IS_ERR(cell))
+			return dev_err_probe(&pdev->dev, PTR_ERR(cell),
+					     "waiting for factory EEPROM\n");
+		nvmem_cell_put(cell);
+	}
 
 	irq = platform_get_irq(pdev, 0);
 	if (irq < 0)
