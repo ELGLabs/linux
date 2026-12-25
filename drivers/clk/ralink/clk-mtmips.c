@@ -222,7 +222,13 @@ static struct mtmips_clk mt76x8_pherip_clks[] = {
 	{ CLK_PERIPH("10000d00.uart1", "periph") },
 	{ CLK_PERIPH("10000e00.uart2", "periph") },
 	{ CLK_PERIPH("10130000.mmc", "sdhc") },
-	{ CLK_PERIPH("10300000.wmac", "xtal") }
+	{ CLK_PERIPH("10300000.wmac", "xtal") },
+	{ CLK_PERIPH("10005000.pwm-top", "periph") },
+	{ CLK_PERIPH("10005000.pwm-main", "periph") },
+	{ CLK_PERIPH("10005000.pwm-ch1", "periph") },
+	{ CLK_PERIPH("10005000.pwm-ch2", "periph") },
+	{ CLK_PERIPH("10005000.pwm-ch3", "periph") },
+	{ CLK_PERIPH("10005000.pwm-ch4", "periph") }
 };
 
 static int mtmips_register_pherip_clocks(struct device_node *np,
