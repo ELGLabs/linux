@@ -93,6 +93,16 @@ choice
 		depends on SOC_MT7620
 		select BUILTIN_DTB
 
+	config DTB_OMEGAPI
+		bool "OmegaPI on Onion Omega2+ or Omega2S+"
+		depends on SOC_MT7620
+		select BUILTIN_DTB
+		help
+		  Select the OmegaPI profile for MT7688 modules with 128 MiB
+		  RAM. It uses port 0 for Ethernet and the shared EPHY pads
+		  for microSD. Select the stock Omega2+ option instead for
+		  the minimal upstream device tree.
+
 	config DTB_VOCORE2
 		bool "VoCore2"
 		depends on SOC_MT7620
