@@ -35,6 +35,10 @@
 #include <linux/sysfs.h>
 #include <linux/types.h>
 
+#ifdef CONFIG_OMEGAPI_MALTA_TEST
+#include "omegapi-avr.h"
+#endif
+
 #define GPIO_SIM_NGPIO_MAX	1024
 #define GPIO_SIM_PROP_MAX	5 /* Max 4 properties + sentinel. */
 #define GPIO_SIM_HOG_PROP_MAX	5
@@ -43,6 +47,9 @@
 static DEFINE_IDA(gpio_sim_ida);
 
 struct gpio_sim_chip {
+#ifdef CONFIG_OMEGAPI_MALTA_TEST
+	struct test_avr avr;
+#endif
 	struct gpio_chip gc;
 	struct device *dev;
 	unsigned long *request_map;
@@ -122,8 +129,13 @@ static int gpio_sim_set(struct gpio_chip *gc, unsigned int offset, int value)
 {
 	struct gpio_sim_chip *chip = gpiochip_get_data(gc);
 
-	scoped_guard(mutex, &chip->lock)
+	scoped_guard(mutex, &chip->lock) {
+#ifdef CONFIG_OMEGAPI_MALTA_TEST
+		if (gc->ngpio == 32)
+			avr_output(&chip->avr, chip->value_map, offset, value);
+#endif
 		__assign_bit(offset, chip->value_map, value);
+	}
 
 	return 0;
 }
@@ -478,6 +490,10 @@ static int gpio_sim_add_bank(struct fwnode_handle *swnode, struct device *dev)
 	gc->base = -1;
 	gc->ngpio = num_lines;
 	gc->label = label;
+	if (IS_ENABLED(CONFIG_OMEGAPI_MALTA_TEST) && num_lines == 32) {
+		gc->base = 0;
+		gc->label = "10000600.gpio-bank0";
+	}
 	gc->owner = THIS_MODULE;
 	gc->parent = dev;
 	gc->fwnode = swnode;
