@@ -44,6 +44,6 @@ Provenance
 The MT762x SD timing and command changes and MT76x8 PWM clocks are
 derived from Shiji Yang's OpenWrt ramips work. The original patch headers
 and attributions are in the
-`OmegaPI archive <https://github.com/ELGLabs/OmegaPI/tree/66c982f/patches>`_.
+`OmegaPI archive <https://github.com/ELGLabs/OmegaPI/tree/v0.1.0/patches>`_.
 The remaining board support and test devices were integrated from that
 OmegaPI revision.
