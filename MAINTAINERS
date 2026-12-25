@@ -20679,6 +20679,19 @@ F:	drivers/regulator/twl6030-regulator.c
 F:	include/linux/platform_data/i2c-omap.h
 F:	include/linux/platform_data/ti-sysc.h
 
+OMEGAPI MIPS BOARD AND MALTA TEST PROFILE
+S:	Maintained
+W:	https://github.com/ELGLabs/OmegaPI
+B:	https://github.com/ELGLabs/OmegaPI/issues
+T:	git https://github.com/ELGLabs/linux.git OmegaPI
+F:	Documentation/arch/mips/omegapi.rst
+F:	arch/mips/boot/dts/ralink/omegapi.dts
+F:	arch/mips/configs/omegapi*_defconfig
+F:	drivers/gpio/omegapi-avr.h
+F:	drivers/nvmem/omega-factory.c
+F:	drivers/pinctrl/omega-pins.c
+F:	drivers/spi/omegapi-buses.c
+
 OMFS FILESYSTEM
 M:	Bob Copeland <me@bobcopeland.com>
 L:	linux-karma-devel@lists.sourceforge.net
