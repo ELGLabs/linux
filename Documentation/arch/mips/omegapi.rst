@@ -23,6 +23,13 @@ CS0 provides read-only calibration and MAC data to the network drivers.
 SPI CS1 is available on the expansion header. The PWM0 and UART2 pin
 groups are managed by the expansion driver.
 
+To attach a 1-Wire master, use a free general-purpose GPIO with the
+appropriate external pull-up and a separately powered sensor. Select
+the line only after checking the circuit. Writing ``off`` unregisters
+the master and releases the line. See
+Documentation/ABI/testing/sysfs-kernel-omegapi-w1. GPIO19 is reserved
+for Arduino Dock reset and cannot host a 1-Wire master on this profile.
+
 The Debian image builder supplies the initramfs, wireless firmware and
 root filesystem. It pins this repository by commit and builds the legacy
 uImage and matching card files together. See the

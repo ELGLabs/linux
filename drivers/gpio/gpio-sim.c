@@ -426,6 +426,49 @@ static int gpio_sim_setup_sysfs(struct gpio_sim_chip *chip)
 	return devm_add_action_or_reset(dev, gpio_sim_sysfs_remove, chip);
 }
 
+#ifdef CONFIG_OMEGAPI_MALTA_TEST
+/* w1-gpio requires non-sleeping access. Emulate an unloaded, pulled-up
+ * bus on bank 1 without changing the locking contract of gpio-sim.
+ */
+static int omega_line_get(struct gpio_chip *gc, unsigned int offset)
+{
+	return test_bit(offset, gpiochip_get_data(gc));
+}
+
+static int omega_line_set(struct gpio_chip *gc, unsigned int offset, int value)
+{
+	assign_bit(offset, gpiochip_get_data(gc), value);
+	return 0;
+}
+
+static int omega_line_input(struct gpio_chip *gc, unsigned int offset)
+{
+	return omega_line_set(gc, offset, 1);
+}
+
+static int omega_test_w1_bank(struct device *dev)
+{
+	struct gpio_chip *bank;
+	unsigned long *lines;
+
+	bank = devm_kzalloc_obj(dev, *bank);
+	lines = devm_kmalloc_obj(dev, *lines);
+	if (!bank || !lines)
+		return -ENOMEM;
+	*lines = ~0UL;
+	bank->base = 32;
+	bank->ngpio = 6;
+	bank->label = "10000600.gpio-bank1";
+	bank->parent = dev;
+	bank->owner = THIS_MODULE;
+	bank->get = omega_line_get;
+	bank->set = omega_line_set;
+	bank->direction_input = omega_line_input;
+	bank->direction_output = omega_line_set;
+	return devm_gpiochip_add_data(dev, bank, lines);
+}
+#endif
+
 static int gpio_sim_add_bank(struct fwnode_handle *swnode, struct device *dev)
 {
 	struct gpio_sim_chip *chip;
@@ -526,6 +569,13 @@ static int gpio_sim_add_bank(struct fwnode_handle *swnode, struct device *dev)
 	/* Used by sysfs callbacks. */
 	dev_set_drvdata(chip->dev, chip);
 
+#ifdef CONFIG_OMEGAPI_MALTA_TEST
+	if (num_lines == 32) {
+		ret = omega_test_w1_bank(dev);
+		if (ret)
+			return ret;
+	}
+#endif
 	return gpio_sim_setup_sysfs(chip);
 }
 

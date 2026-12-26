@@ -20684,6 +20684,7 @@ S:	Maintained
 W:	https://github.com/ELGLabs/OmegaPI
 B:	https://github.com/ELGLabs/OmegaPI/issues
 T:	git https://github.com/ELGLabs/linux.git OmegaPI
+F:	Documentation/ABI/testing/sysfs-kernel-omegapi-w1
 F:	Documentation/arch/mips/omegapi.rst
 F:	arch/mips/boot/dts/ralink/omegapi.dts
 F:	arch/mips/configs/omegapi*_defconfig
@@ -20691,6 +20692,7 @@ F:	drivers/gpio/omegapi-avr.h
 F:	drivers/nvmem/omega-factory.c
 F:	drivers/pinctrl/omega-pins.c
 F:	drivers/spi/omegapi-buses.c
+F:	drivers/w1/masters/omegapi-gpio.c
 
 OMFS FILESYSTEM
 M:	Bob Copeland <me@bobcopeland.com>

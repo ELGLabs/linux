@@ -1,0 +1,12 @@
+What:		/sys/kernel/omegapi_w1/gpio
+Date:		December 2026
+Contact:	OmegaPI maintainers <https://github.com/ELGLabs/linux/issues>
+Description:
+		Select one 1-Wire master on the OmegaPI header. Read the
+		active GPIO number or "off" (the initial state). Write 0,
+		1, 2, 3, 14, 35, 36 or 37 to register a w1-gpio device.
+		The driver requests the line using open-drain semantics.
+		Writing the same number again has no effect. Write "off"
+		to unregister before selecting another pin. An invalid
+		number returns EINVAL. A busy pin returns EBUSY. Only
+		root may read or write this attribute.
