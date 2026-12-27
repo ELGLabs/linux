@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* Switch only the two expansion groups described by the board DT.
- * The normal pinctrl owner keeps UART0, the Dock and shared storage fixed.
+/*
+ * The board DT lists the switchable groups. Keep storage and UART0 fixed.
  */
 #include <linux/device.h>
 #include <linux/gpio/consumer.h>
@@ -16,6 +16,7 @@ struct omega_mux {
 	struct gpio_descs *reserved;
 	struct pinctrl_state *states[3];
 	const char *names[3];
+	int gpio;
 	int count;
 	int active;
 };
@@ -45,7 +46,8 @@ static ssize_t mode_store(struct device *dev, struct device_attribute *attr,
 	if (i == mux->active)
 		return count;
 
-	/* GPIO mode is index 1. Never steal a GPIO from a consumer.
+	/*
+	 * Never steal a GPIO from a consumer.
 	 * Keep unused GPIO drivers tri-stated during each transition.
 	 */
 	lines = mux->reserved;
@@ -60,7 +62,7 @@ static ssize_t mode_store(struct device *dev, struct device_attribute *attr,
 			gpiod_put_array(lines);
 		return ret;
 	}
-	if (i == 1) {
+	if (i == mux->gpio) {
 		gpiod_put_array(lines);
 		lines = NULL;
 	}
@@ -70,8 +72,21 @@ static ssize_t mode_store(struct device *dev, struct device_attribute *attr,
 }
 static DEVICE_ATTR_RW(mode);
 
+static ssize_t modes_show(struct device *dev, struct device_attribute *attr,
+			  char *buf)
+{
+	struct omega_mux *mux = dev_get_drvdata(dev);
+	int i, len = 0;
+
+	for (i = 0; i < mux->count; i++)
+		len += sysfs_emit_at(buf, len, "%s%s", i ? " " : "", mux->names[i]);
+
+	return len + sysfs_emit_at(buf, len, "\n");
+}
+static DEVICE_ATTR_RO(modes);
+
 static struct attribute *omega_mux_attrs[] = {
-	&dev_attr_mode.attr, NULL
+	&dev_attr_mode.attr, &dev_attr_modes.attr, NULL
 };
 ATTRIBUTE_GROUPS(omega_mux);
 
@@ -91,23 +106,33 @@ static int omega_mux_probe(struct platform_device *pdev)
 	mux->count = of_property_count_strings(dev->of_node, "onion,modes");
 	if (mux->count < 2 || mux->count > ARRAY_SIZE(mux->states))
 		return -EINVAL;
+	mux->gpio = -1;
 	for (i = 0; i < mux->count; i++) {
 		const char *name;
 
 		if (of_property_read_string_index(dev->of_node, "onion,modes",
 						  i, &name))
 			return -EINVAL;
+		if (!strcmp(name, "gpio")) {
+			if (mux->gpio >= 0)
+				return -EINVAL;
+			mux->gpio = i;
+		}
 		mux->names[i] = name;
 		mux->states[i] = pinctrl_lookup_state(mux->pins, i ? name : "default");
 		if (IS_ERR(mux->states[i]))
 			return PTR_ERR(mux->states[i]);
 	}
-	if (strcmp(mux->names[1], "gpio"))
+	if (mux->gpio < 0)
 		return -EINVAL;
 
-	mux->reserved = gpiod_get_array(dev, "lines", GPIOD_IN);
-	if (IS_ERR(mux->reserved))
-		return dev_err_probe(dev, PTR_ERR(mux->reserved), "expansion GPIOs\n");
+	/* Leave GPIO defaults alone, including any bootloader output levels. */
+	if (mux->gpio != 0) {
+		mux->reserved = gpiod_get_array(dev, "lines", GPIOD_IN);
+		if (IS_ERR(mux->reserved))
+			return dev_err_probe(dev, PTR_ERR(mux->reserved),
+					     "expansion GPIOs\n");
+	}
 	platform_set_drvdata(pdev, mux);
 	return 0;
 }

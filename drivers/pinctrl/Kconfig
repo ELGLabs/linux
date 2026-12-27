@@ -478,9 +478,9 @@ config PINCTRL_OMEGA2
 	bool "Onion Omega2 expansion pin groups"
 	depends on SOC_MT7620 && OF && GPIOLIB && PINCTRL_SINGLE
 	help
-	  Allow switching the PWM0 and UART2 expansion groups between
-	  their board-defined pinctrl states. Pins in use as GPIOs must
-	  be released by their consumers before switching functions.
+	  Switch board-defined Omega2 pin groups between peripheral and
+	  GPIO modes. Consumers must release GPIOs before switching the
+	  group. The serial console and storage pins stay fixed.
 	  Select this driver for the OmegaPI board profile.
 
 config PINCTRL_PALMAS

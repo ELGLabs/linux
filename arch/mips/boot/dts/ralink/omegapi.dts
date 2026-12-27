@@ -64,6 +64,8 @@
 };
 
 &uart1 {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
 	reg-io-width = <4>;
 	no-loopback-test;
 	status = "okay";
@@ -82,11 +84,49 @@
 };
 
 &i2c {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
 	status = "okay";
 	clock-frequency = <100000>;
 };
 
 &pinmux {
+	i2c_gpio: i2c-gpio-pins {
+		pinctrl-single,bits = <0 0x100000 0x300000>;
+	};
+	uart1_gpio: uart1-gpio-pins {
+		pinctrl-single,bits = <0 0x1000000 0x3000000>;
+	};
+	uart1_pwm: uart1-pwm-pins {
+		pinctrl-single,bits = <0 0x2000000 0x3000000>;
+	};
+	cs1_gpio: cs1-gpio-pins {
+		pinctrl-single,bits = <0 0x10 0x30>;
+	};
+	cs1_refclk: cs1-refclk-pins {
+		pinctrl-single,bits = <0 0x20 0x30>;
+	};
+	i2s_bus: i2s-bus-pins {
+		pinctrl-single,bits = <0 0x0 0xc0>;
+	};
+	i2s_pcm: i2s-pcm-pins {
+		pinctrl-single,bits = <0 0x80 0xc0>;
+	};
+	spis_gpio: spis-gpio-pins {
+		pinctrl-single,bits = <0 0x4 0xc>;
+	};
+	spis_bus: spis-bus-pins {
+		pinctrl-single,bits = <0 0x0 0xc>;
+	};
+	spis_pwm_uart: spis-pwm-uart-pins {
+		pinctrl-single,bits = <0 0xc 0xc>;
+	};
+	refclk_out: refclk-out-pins {
+		pinctrl-single,bits = <0 0x0 0x40000>;
+	};
+	ephy_led: ephy-led-pins {
+		pinctrl-single,bits = <4 0x0 0xc>;
+	};
 	uart2_gpio: uart2-gpio-pins {
 		pinctrl-single,bits = <0 0x4000000 0xc000000>;
 	};
@@ -94,8 +134,8 @@
 		pinctrl-single,bits = <0 0x8000000 0xc000000>;
 	};
 	dock_gpio: dock-gpio-pins {
-		/* SPI slave pads 14-17, PERST 36, WDT 38, WLED 35 and 44. */
-		pinctrl-single,bits = <0 0x4 0xc>, <0 0x10000 0x10000>,
+		/* PERST 36, WDT 38, WLED 35 and 44. */
+		pinctrl-single,bits = <0 0x10000 0x10000>,
 							  <0 0x4000 0x4000>, <4 0x10000 0x30000>,
 							  <4 0x1 0x3>;
 	};
@@ -103,13 +143,14 @@
 
 &gpio {
 	pinctrl-names = "default";
-	pinctrl-0 = <&pinmux_gpio_gpio &pinmux_i2s_gpio &pinmux_pwm1_gpio
-				 &pinmux_refclk_gpio &dock_gpio>;
+	pinctrl-0 = <&pinmux_gpio_gpio &dock_gpio
+		     &pinmux_p1led_an_gpio &pinmux_p2led_an_gpio
+		     &pinmux_p3led_an_gpio &pinmux_p4led_an_gpio>;
 };
 
 &spi {
 	status = "okay";
-	pinctrl-0 = <&pinmux_spi_spi &pinmux_spi_cs1_cs>;
+	pinctrl-0 = <&pinmux_spi_spi>;
 	factory@0 {
 		compatible = "onion,omega2-factory";
 		reg = <0>;
@@ -164,16 +205,100 @@
 				 <&sysc MT76X8_CLK_PWM_CH1>, <&sysc MT76X8_CLK_PWM_CH2>,
 				 <&sysc MT76X8_CLK_PWM_CH3>, <&sysc MT76X8_CLK_PWM_CH4>;
 		clock-names = "top", "main", "pwm1", "pwm2", "pwm3", "pwm4";
-		/* Expansion muxes below own the pads. GPIO19 stays on Dock reset. */
+		/* The expansion muxes own the pads. */
+	};
+
+	omega-mux-i2s {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 0 GPIO_ACTIVE_HIGH>,
+			      <&gpio 1 GPIO_ACTIVE_HIGH>,
+			      <&gpio 2 GPIO_ACTIVE_HIGH>,
+			      <&gpio 3 GPIO_ACTIVE_HIGH>;
+		onion,modes = "gpio", "i2s", "pcm";
+		pinctrl-names = "default", "i2s", "pcm";
+		pinctrl-0 = <&pinmux_i2s_gpio>;
+		pinctrl-1 = <&i2s_bus>;
+		pinctrl-2 = <&i2s_pcm>;
+	};
+
+	omega-mux-i2c {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 4 GPIO_ACTIVE_HIGH>,
+			      <&gpio 5 GPIO_ACTIVE_HIGH>;
+		onion,modes = "i2c", "gpio";
+		pinctrl-names = "default", "gpio";
+		pinctrl-0 = <&pinmux_i2c_i2c>;
+		pinctrl-1 = <&i2c_gpio>;
+	};
+
+	omega-mux-spi-cs1 {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 6 GPIO_ACTIVE_HIGH>;
+		onion,modes = "spi_cs1", "gpio", "refclk";
+		pinctrl-names = "default", "gpio", "refclk";
+		pinctrl-0 = <&pinmux_spi_cs1_cs>;
+		pinctrl-1 = <&cs1_gpio>;
+		pinctrl-2 = <&cs1_refclk>;
+	};
+
+	omega-mux-spi-s {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 14 GPIO_ACTIVE_HIGH>,
+			      <&gpio 15 GPIO_ACTIVE_HIGH>,
+			      <&gpio 16 GPIO_ACTIVE_HIGH>,
+			      <&gpio 17 GPIO_ACTIVE_HIGH>;
+		onion,modes = "gpio", "spi_s", "pwm01_uart2";
+		pinctrl-names = "default", "spi_s", "pwm01_uart2";
+		pinctrl-0 = <&spis_gpio>;
+		pinctrl-1 = <&spis_bus>;
+		pinctrl-2 = <&spis_pwm_uart>;
 	};
 
 	omega-mux-pwm0 {
 		compatible = "onion,omega2-expansion-mux";
 		lines-gpios = <&gpio 18 GPIO_ACTIVE_HIGH>;
-		onion,modes = "pwm", "gpio";
-		pinctrl-names = "default", "gpio";
-		pinctrl-0 = <&pinmux_pwm0_pwm>;
-		pinctrl-1 = <&pinmux_pwm0_gpio>;
+		onion,modes = "gpio", "pwm";
+		pinctrl-names = "default", "pwm";
+		pinctrl-0 = <&pinmux_pwm0_gpio>;
+		pinctrl-1 = <&pinmux_pwm0_pwm>;
+	};
+
+	omega-mux-pwm1 {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 19 GPIO_ACTIVE_HIGH>;
+		onion,modes = "gpio", "pwm";
+		pinctrl-names = "default", "pwm";
+		pinctrl-0 = <&pinmux_pwm1_gpio>;
+		pinctrl-1 = <&pinmux_pwm1_pwm>;
+	};
+
+	omega-mux-refclk {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 37 GPIO_ACTIVE_HIGH>;
+		onion,modes = "gpio", "refclk";
+		pinctrl-names = "default", "refclk";
+		pinctrl-0 = <&pinmux_refclk_gpio>;
+		pinctrl-1 = <&refclk_out>;
+	};
+
+	omega-mux-ephy {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 43 GPIO_ACTIVE_HIGH>;
+		onion,modes = "gpio", "ephy";
+		pinctrl-names = "default", "ephy";
+		pinctrl-0 = <&pinmux_p0led_an_gpio>;
+		pinctrl-1 = <&ephy_led>;
+	};
+
+	omega-mux-uart1 {
+		compatible = "onion,omega2-expansion-mux";
+		lines-gpios = <&gpio 45 GPIO_ACTIVE_HIGH>,
+			      <&gpio 46 GPIO_ACTIVE_HIGH>;
+		onion,modes = "uart", "gpio", "pwm01";
+		pinctrl-names = "default", "gpio", "pwm01";
+		pinctrl-0 = <&pinmux_uart1_uart>;
+		pinctrl-1 = <&uart1_gpio>;
+		pinctrl-2 = <&uart1_pwm>;
 	};
 
 	omega-mux-uart2 {

@@ -53,13 +53,20 @@ static int omega_w1_start(unsigned int pin)
 	bool bound;
 	int err;
 
-	/* Shared and Dock ISP lines are deliberately absent. */
+	/*
+	 * Expansion muxes reserve non-GPIO pads. Keep the boot flash,
+	 * console, SD, reset and Arduino ISP signals out of this list.
+	 */
 	switch (pin) {
-	case 0 ... 3:
+	case 0 ... 6:
 	case 14:
+	case 18:
+	case 20 ... 21:
 		omega_w1_pins.table[0].key = "10000600.gpio-bank0";
 		break;
 	case 35 ... 37:
+	case 39 ... 43:
+	case 45:
 		omega_w1_pins.table[0].key = "10000600.gpio-bank1";
 		break;
 	default:
